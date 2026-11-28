@@ -1,0 +1,5 @@
+# 使用清华 PyPI 镜像，避免从 files.pythonhosted.org 下载过慢。
+# 仅影响本项目目录下的 uv 命令。
+[[index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true

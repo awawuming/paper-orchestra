@@ -26,6 +26,13 @@ import threading
 
 import dotenv
 
+from utils.opencode_go_utils import (
+    convert_generation_configs,
+    extract_system_instruction,
+    gemini_contents_to_openai_content,
+    is_opencode_go_model,
+)
+
 dot_file = os.path.join(os.path.dirname(__file__), "../.env")
 dotenv.load_dotenv(dot_file)
 
@@ -155,6 +162,35 @@ def parse_gemini_json_latex_response(response_text: str) -> Dict[str, Any]:
     return json.dumps(result)
 
 
+def _call_opencode_go_with_contents(
+    contents,
+    model_name: str,
+    max_retries: int = 5,
+    base_interval_sec: int = 5,
+    result_parsing_func: callable = parse_gemini_json_results,
+    generation_configs: dict = {},
+    check_parsed_response_not_none: bool = True,
+):
+    """Route a Gemini-style call to the OpenCode Go backend.
+
+    Existing agents build ``google.genai`` Parts (text, images, PDFs) and pass
+    Gemini generation configs. Convert both to the OpenAI Chat Completions
+    format so the rest of the pipeline is unchanged.
+    """
+    from utils.openai_utils import call_openai_models_with_content
+
+    return call_openai_models_with_content(
+        content=gemini_contents_to_openai_content(contents),
+        model_name=model_name,
+        max_retries=max_retries,
+        base_interval_sec=base_interval_sec,
+        result_parsing_func=result_parsing_func,
+        generation_configs=convert_generation_configs(generation_configs),
+        check_parsed_response_not_none=check_parsed_response_not_none,
+        system_prompt=extract_system_instruction(generation_configs),
+    )
+
+
 def call_gemini_with_contents(
     contents: types.Content,
     model_name: str,
@@ -166,7 +202,20 @@ def call_gemini_with_contents(
 ):
     """
     Calls the Gemini API (text-only) with retry logic and exponential backoff.
+
+    ``opencode-go/*`` model names are transparently routed to OpenCode Go.
     """
+
+    if is_opencode_go_model(model_name):
+        return _call_opencode_go_with_contents(
+            contents=contents,
+            model_name=model_name,
+            max_retries=max_retries,
+            base_interval_sec=base_interval_sec,
+            result_parsing_func=result_parsing_func,
+            generation_configs=generation_configs,
+            check_parsed_response_not_none=check_parsed_response_not_none,
+        )
 
     raw_response = None
     parsed_response = None

@@ -25,6 +25,12 @@ import base64
 from openai import OpenAI  # type: ignore
 from dotenv import load_dotenv  # type: ignore
 
+from utils.opencode_go_utils import (
+    get_model_id,
+    get_opencode_go_client,
+    is_opencode_go_model,
+)
+
 dot_file = os.path.join(os.path.dirname(__file__), "../.env")
 load_dotenv(dot_file)
 
@@ -32,12 +38,16 @@ _openai_client = None
 _openai_client_lock = threading.Lock()
 
 
-def get_openai_client() -> OpenAI:
+def get_openai_client(model_name: str = None) -> OpenAI:
     """Returns a shared OpenAI client, creating it on first use.
 
-    The client is created lazily so that OPENAI_API_KEY is only required when
-    an OpenAI model is actually called (e.g. Gemini-only setups don't need it).
+    ``opencode-go/*`` models use the OpenCode Go OpenAI-compatible gateway and
+    ``OPENCODE_API_KEY`` instead of ``OPENAI_API_KEY``. The client is created
+    lazily so that only the selected provider's key is required.
     """
+    if model_name and is_opencode_go_model(model_name):
+        return get_opencode_go_client()
+
     global _openai_client
     if _openai_client is None:
         with _openai_client_lock:
@@ -121,21 +131,33 @@ def call_openai_models_with_content(
 ):
     raw_response = None
     parsed_response = None
-    openai_client = get_openai_client()
+    openai_client = get_openai_client(model_name)
+    api_model_name = get_model_id(model_name)
+
+    effective_configs = dict(generation_configs) if generation_configs else {}
+    if is_opencode_go_model(model_name):
+        # Optional speed/quality knob, e.g. OPENCODE_GO_REASONING_EFFORT=low.
+        effort = os.getenv("OPENCODE_GO_REASONING_EFFORT")
+        if effort and "reasoning_effort" not in effective_configs:
+            effective_configs["reasoning_effort"] = effort
 
     for attempt in range(max_retries):
         try:
             messages = []
             if system_prompt:
-                role = "developer" if model_name.startswith(("o1", "o3")) else "system"
+                role = (
+                    "developer"
+                    if api_model_name.startswith(("o1", "o3"))
+                    else "system"
+                )
                 messages.append({"role": role, "content": system_prompt})
 
             messages.append({"role": "user", "content": content})
 
             response = openai_client.chat.completions.create(
-                model=model_name,
+                model=api_model_name,
                 messages=messages,
-                **generation_configs,
+                **effective_configs,
             )
             raw_response = response.choices[0].message.content
             parsed_response = result_parsing_func(raw_response)

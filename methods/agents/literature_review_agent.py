@@ -26,6 +26,7 @@ from methods.prompts.literature_review_agent import (
     literature_review_agent_writter_prompt,
 )
 from utils.gemini_utils import call_gemini_with_contents, parse_gemini_latex_results
+from utils.opencode_go_utils import is_opencode_go_model
 from utils.scholar_utils import s2_title_search
 
 
@@ -461,13 +462,31 @@ class HybridLiteratureAgent:
             {DiscoveryResult.model_json_schema()}
             """
 
-        response_dict = call_gemini_with_contents(
-            model_name="gemini-3-flash-preview",
-            contents=[prompt],
-            generation_configs={
+        # Gemini can use built-in Google Search grounding. OpenCode Go has no
+        # search tool, so use the selected Go model and rely on Semantic
+        # Scholar verification of each candidate title further below.
+        use_go = is_opencode_go_model(self.model_name)
+        if use_go:
+            prompt += (
+                "\nNOTE: Live web search is unavailable. Return only papers you "
+                "are confident actually exist; every title is verified against "
+                "Semantic Scholar afterwards.\n"
+            )
+            discovery_configs = {
+                "temperature": 0.1 if task.get("search_type") == "targeted" else 0.4,
+            }
+            discovery_model = self.model_name
+        else:
+            discovery_configs = {
                 "tools": [self.google_search_tool],
                 "temperature": 0.1 if task.get("search_type") == "targeted" else 0.4,
-            },
+            }
+            discovery_model = "gemini-3-flash-preview"
+
+        response_dict = call_gemini_with_contents(
+            model_name=discovery_model,
+            contents=[prompt],
+            generation_configs=discovery_configs,
         )
 
         if response_dict["parsed_response"]:

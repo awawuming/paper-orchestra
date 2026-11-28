@@ -142,7 +142,15 @@ def render_sidebar():
         except Exception as exception_object:
             st.sidebar.error(f"Error loading example: {exception_object}")
 
-    models = ["gemini-3.1-pro-preview", "gemini-3-flash-preview"]
+    models = [
+        "gemini-3.1-pro-preview",
+        "gemini-3-flash-preview",
+        "opencode-go/kimi-k3.1-pro",
+        "opencode-go/kimi-k3",
+        "opencode-go/glm-5.3",
+        "opencode-go/deepseek-v4-pro",
+        "opencode-go/gemini-4-argon",
+    ]
     selected_model = st.sidebar.selectbox(
         "Select Model", models, disabled=st.session_state.locked
     )
