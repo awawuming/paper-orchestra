@@ -54,20 +54,197 @@ def apply_custom_css():
     st.markdown(
         """
     <style>
-        .stApp { background: #f8fafc; color: #0f172a; }
-        [data-testid="stSidebar"] { background-color: #f1f5f9; border-right: 1px solid #e2e8f0; }
-        .card { background: white; border-radius: 12px; padding: 2rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); margin-bottom: 1.5rem; }
+        :root {
+            --bg: #0b1220;
+            --bg-soft: #0f1729;
+            --panel: #121c2f;
+            --panel-hover: #1b2a44;
+            --border: #26344d;
+            --border-strong: #3b4f6d;
+            --text: #e6edf7;
+            --muted: #9fb0c7;
+            --accent: #60a5fa;
+            --accent-strong: #3b82f6;
+            --success: #34d399;
+        }
+
+        .stApp {
+            background:
+                radial-gradient(1100px 700px at 12% -10%, #172554 0%, transparent 55%),
+                radial-gradient(900px 600px at 100% 0%, #0d2b3f 0%, transparent 50%),
+                var(--bg);
+            color: var(--text);
+        }
+        html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+            background: transparent;
+            color: var(--text);
+        }
+        [data-testid="stHeader"] {
+            background: rgba(11, 18, 32, 0.72);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(38, 52, 77, 0.6);
+        }
+        [data-testid="stToolbar"] { color: var(--text); }
+
+        [data-testid="stSidebar"] {
+            background: linear-gradient(180deg, #0f1729 0%, #0a111f 100%);
+            border-right: 1px solid var(--border);
+        }
+        [data-testid="stSidebar"] * { color: var(--text); }
+
+        h1, h2, h3, h4, h5, h6 { color: #f8fafc !important; letter-spacing: -0.01em; }
+        p, li, label, .stMarkdown { color: var(--text); }
+        a { color: #7dd3fc !important; }
+        hr { border-color: var(--border) !important; }
+
+        .card, .gallery-item {
+            background: linear-gradient(180deg, rgba(24, 35, 57, 0.96), rgba(18, 28, 47, 0.96));
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        .card { padding: 2rem; margin-bottom: 1.5rem; }
+        .gallery-item { padding: 1rem; text-align: center; }
+
         .timeline-container { padding: 1rem; }
-        .timeline-item { border-left: 2px solid #e2e8f0; padding-left: 1.5rem; position: relative; margin-bottom: 1.5rem; }
-        .timeline-item.active { border-left-color: #2563eb; }
-        .timeline-item.finished { border-left-color: #10b981; }
-        .timeline-icon { position: absolute; left: -11px; top: 0; width: 20px; height: 20px; border-radius: 50%; background: white; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #64748b; }
-        .timeline-item.active .timeline-icon { border-color: #b45309; background: #fffbeb; color: #b45309; }
-        .timeline-item.finished .timeline-icon { border-color: #10b981; background: #10b981; color: white; }
-        .gallery-item { background: white; border-radius: 8px; padding: 1rem; text-align: center; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
-        .stButton > button { background-color: #ecfdf5 !important; color: #065f46 !important; border: 1px solid #a7f3d0 !important; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 600; width: 100%; transition: all 0.2s; }
-        .stButton > button:hover { transform: translateY(-1px); background-color: #d1fae5 !important; box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.2); }
-        .stTextInput > div > div > input, .stTextArea > div > div > textarea { background-color: white !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+        .timeline-item {
+            border-left: 2px solid var(--border);
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        .timeline-item.active { border-left-color: var(--accent); }
+        .timeline-item.finished { border-left-color: var(--success); }
+        .timeline-icon {
+            position: absolute; left: -11px; top: 0;
+            width: 20px; height: 20px; border-radius: 50%;
+            background: var(--bg-soft); border: 2px solid var(--border-strong);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; color: var(--muted);
+        }
+        .timeline-item.active .timeline-icon {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.16);
+            color: #bfdbfe;
+        }
+        .timeline-item.finished .timeline-icon {
+            border-color: var(--success);
+            background: var(--success);
+            color: #052e16;
+        }
+
+        .stButton > button, .stDownloadButton > button,
+        [data-testid="stFormSubmitButton"] > button {
+            background: #17233a !important;
+            color: #dbeafe !important;
+            border: 1px solid var(--border-strong) !important;
+            border-radius: 8px !important;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .stButton > button:hover, .stDownloadButton > button:hover,
+        [data-testid="stFormSubmitButton"] > button:hover {
+            background: var(--panel-hover) !important;
+            border-color: #4b6a94 !important;
+            color: #ffffff !important;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+        }
+        .stButton > button[kind="primary"] {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+            color: #ffffff !important;
+            border: none !important;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35) !important;
+        }
+        .stButton > button[kind="primary"]:hover {
+            background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+        }
+        .stButton > button:disabled, .stDownloadButton > button:disabled {
+            background: #111a2b !important;
+            color: #5b6b82 !important;
+            border-color: #223049 !important;
+        }
+
+        .stTextInput input, .stTextArea textarea, .stNumberInput input,
+        div[data-baseweb="input"], div[data-baseweb="base-input"],
+        div[data-baseweb="textarea"], div[data-baseweb="select"] > div {
+            background-color: var(--bg-soft) !important;
+            color: var(--text) !important;
+            border-color: var(--border-strong) !important;
+            border-radius: 8px !important;
+        }
+        .stTextInput input:focus, .stTextArea textarea:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35) !important;
+        }
+        ::placeholder { color: #6b7f99 !important; opacity: 1; }
+        div[data-baseweb="popover"], ul[role="listbox"] { background: #111c30 !important; }
+        li[role="option"] { color: var(--text) !important; }
+        li[role="option"]:hover, li[aria-selected="true"] { background: var(--panel-hover) !important; }
+
+        [data-testid="stFileUploaderDropzone"] {
+            background: var(--bg-soft) !important;
+            border: 1px dashed var(--border-strong) !important;
+            border-radius: 10px !important;
+        }
+        [data-testid="stFileUploaderDropzone"] button {
+            background: #17233a !important;
+            color: #dbeafe !important;
+            border-color: var(--border-strong) !important;
+        }
+
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+        .stTabs [data-baseweb="tab"] {
+            color: var(--muted);
+            background: transparent;
+            border-radius: 8px 8px 0 0;
+        }
+        .stTabs [aria-selected="true"] {
+            color: #ffffff !important;
+            background: #17233a !important;
+        }
+        .stTabs [data-baseweb="tab-highlight"] { background: var(--accent) !important; }
+
+        pre, code, [data-testid="stCodeBlock"] {
+            background: #0b1322 !important;
+            color: #cbd5e1 !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 8px;
+        }
+        [data-testid="stExpander"] {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        [data-testid="stMetric"] {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        [data-testid="stAlert"] p { color: inherit !important; }
+
+        /* On narrow desktop windows Streamlit overlays the sidebar on top of
+           the page. Push the main column to the right so content stays visible. */
+        @media (min-width: 700px) and (max-width: 1024px) {
+            [data-testid="stSidebar"][data-collapsed="false"] ~ div [data-testid="stMain"] {
+                left: 300px !important;
+                width: calc(100% - 300px) !important;
+                transition: left 0.2s ease, width 0.2s ease;
+            }
+        }
+
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb {
+            background: #2a3a55;
+            border-radius: 8px;
+            border: 2px solid var(--bg);
+        }
+        ::-webkit-scrollbar-thumb:hover { background: #3b4f6d; }
     </style>
     """,
         unsafe_allow_html=True,
@@ -148,11 +325,32 @@ def render_sidebar():
         "opencode-go/kimi-k3.1-pro",
         "opencode-go/kimi-k3",
         "opencode-go/glm-5.3",
+        "opencode-go/deepseek-v4.1-flash",
         "opencode-go/deepseek-v4-pro",
         "opencode-go/gemini-4-argon",
     ]
+    # If the user only configured OpenCode Go, default to a Go model instead of
+    # a Gemini model that would fail immediately.
+    has_gemini = bool(os.getenv("GEMINI_API_KEY") or os.getenv("VERTEX_AI_PROJECT"))
+    has_openai = bool(os.getenv("OPENAI_API_KEY"))
+    has_go = bool(
+        os.getenv("OPENCODE_API_KEY") or os.getenv("OPENCODE_GO_API_KEY")
+    )
+    default_model_index = 0
+    if not has_gemini and not has_openai and has_go:
+        for candidate in (
+            "opencode-go/deepseek-v4.1-flash",
+            "opencode-go/kimi-k3.1-pro",
+        ):
+            if candidate in models:
+                default_model_index = models.index(candidate)
+                break
+
     selected_model = st.sidebar.selectbox(
-        "Select Model", models, disabled=st.session_state.locked
+        "Select Model",
+        models,
+        index=default_model_index,
+        disabled=st.session_state.locked,
     )
 
     templates = ["cvpr2025", "iclr2025"]
@@ -204,7 +402,7 @@ def render_gallery_tab():
     if not st.session_state.figures:
         if not st.session_state.running:
             st.markdown(
-                "<p style='color: gray; font-style: italic;'>No figures uploaded yet. Add figures from the input materials section.</p>",
+                "<p style='color: #9fb0c7; font-style: italic;'>No figures uploaded yet. Add figures from the input materials section.</p>",
                 unsafe_allow_html=True,
             )
         else:
@@ -674,14 +872,6 @@ if not st.session_state.get("hide_inputs"):
 
             button_column, _ = st.columns([1, 2])
             with button_column:
-                st.markdown(
-                    """
-                <style>
-                    .stButton > button { background-color: #e0e7ff !important; color: #3730a3 !important; border: 1px solid #c7d2fe !important; }
-                </style>
-                """,
-                    unsafe_allow_html=True,
-                )
                 if st.button(
                     "Add Figure",
                     disabled=st.session_state.locked
@@ -699,16 +889,6 @@ if not st.session_state.get("hide_inputs"):
                     st.success("🎉 Figure added successfully! Check the Gallery tab.")
                     time.sleep(3)
                     st.rerun()
-
-        st.markdown(
-            """
-        <style>
-            .stButton > button[kind="primary"] { background-color: #2563eb !important; color: white !important; font-size: 1.25rem !important; padding: 1rem 2rem !important; border: none !important; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important; }
-            .stButton > button[kind="primary"]:hover { background-color: #1d4ed8 !important; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important; }
-        </style>
-        """,
-            unsafe_allow_html=True,
-        )
 
         if st.button(
             "🚀 Begin Writing", type="primary", disabled=st.session_state.locked
@@ -853,7 +1033,7 @@ else:
     with tab_inputs:
         st.header("📥 User Inputs")
         st.markdown(
-            "<h3 style='background-color: #ffe6e6; padding: 5px; border-radius: 3px;'>Idea</h3>",
+            "<h3 style='background-color: rgba(239,68,68,0.12); color: #fca5a5; padding: 8px 12px; border-left: 4px solid #ef4444; border-radius: 6px;'>Idea</h3>",
             unsafe_allow_html=True,
         )
         st.markdown(
@@ -862,7 +1042,7 @@ else:
             )
         )
         st.markdown(
-            "<h3 style='background-color: #ffffcc; padding: 5px; border-radius: 3px;'>Experimental Log</h3>",
+            "<h3 style='background-color: rgba(245,158,11,0.12); color: #fcd34d; padding: 8px 12px; border-left: 4px solid #f59e0b; border-radius: 6px;'>Experimental Log</h3>",
             unsafe_allow_html=True,
         )
         st.markdown(
